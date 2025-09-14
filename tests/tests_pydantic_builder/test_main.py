@@ -30,33 +30,9 @@ def test_build() -> None:
     assert point == Point(x=0, y=0)
 
 
-def test_with_attribute() -> None:
+def test_with_() -> None:
     """Tests `kztesting.builders.BaseBuilder.with_attribute` function."""
 
     point_builder = PointBuilder()
-    point = point_builder.with_attribute("x", 10).build()
+    point = point_builder.with_(x=10).build()
     assert point == Point(x=10, y=0)
-
-
-def test_reset() -> None:
-    """Tests `kztesting.builders.BaseBuilder.reset` function."""
-
-    point_builder = PointBuilder()
-    point = point_builder.with_attribute("x", 10).build()
-    assert point == Point(x=10, y=0)
-
-    point = point_builder.reset().build()
-    assert point == Point(x=0, y=0)
-
-
-def main() -> None:
-    """Runs all tests in this module."""
-
-    test_build()
-    test_with_attribute()
-    test_reset()
-    print("All tests passed!")
-
-
-if __name__ == "__main__":
-    main()

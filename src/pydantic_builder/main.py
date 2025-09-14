@@ -12,12 +12,9 @@ class AbstractBaseBuilder(ABC, Generic[T]):
     """Base class to create builders for pydantic models subclasses.
 
     Attributes:
-
+    ------------------------
         attributes: dict[str, Any] = {}
 
-    Methods:
-        __init__: Initializes the builder with the default instance and the attributes.
-        build: Creates an instance of the parameter class.
     """
 
     attributes: dict[str, Any] = {}
@@ -55,20 +52,7 @@ class AbstractBaseBuilder(ABC, Generic[T]):
         cls = self.get_parameter_class()
         return cls(**self.attributes)
 
-    def reset(self) -> Self:
-        """Resets the builder to default instance."""
-
-        new_builder = self.__class__()
-        self = new_builder
-        return self
-
-    def with_attribute(self, key: str, value: Any) -> Self:
-        """Sets the attribute of the builder."""
-
-        self.attributes[key] = value
-        return self
-
-    def with_(self, **kwars: Any) -> Self:
+    def with_(self, **kwargs: Any) -> Self:
         """Sets an attribute of the class to be built.
 
         Args:
@@ -78,5 +62,10 @@ class AbstractBaseBuilder(ABC, Generic[T]):
             (Limited to 1 attribute per call)
 
         """
+
+        if len(kwargs) > 1:
+            raise ValueError("Only one attribute can be set per call.")
+
+        self.attributes.update(kwargs)
 
         return self

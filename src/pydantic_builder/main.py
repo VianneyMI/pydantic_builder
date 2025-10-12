@@ -59,12 +59,8 @@ class AbstractBaseBuilder(ABC, Generic[T]):
         ------------------------------
         **kwargs: Any
             The attribute to be set.
-            (Limited to 1 attribute per call)
 
         """
-
-        if len(kwargs) > 1:
-            raise ValueError("Only one attribute can be set per call.")
 
         self.attributes.update(kwargs)
 

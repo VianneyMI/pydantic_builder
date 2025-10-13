@@ -1,8 +1,16 @@
+"""`pydantic_builders.example` module.
+
+This module contains simple classes with simple methods for testing purposes.
+See `tests/tests_pydantic_builder/test_example.py` for example of usage of the `AbstractBaseBuilder` class.
+"""
+
 from typing import Self
 from pydantic import BaseModel
 
 
 class Range(BaseModel):
+    """Dummy class for testing representing a range."""
+
     min: float | None = None
     max: float | None = None
 
@@ -25,6 +33,8 @@ class Range(BaseModel):
 
 
 class Ingredient(BaseModel):
+    """Dummy class for testing representing a recipe ingredient."""
+
     id: int
     name: str
     quantity: float | Range
@@ -56,6 +66,8 @@ class Ingredient(BaseModel):
 
 
 class Recipe(BaseModel):
+    """Dummy class for testing representing a recipe."""
+
     title: str
     serving_size: int | None = None
     preparation_time: float | Range | None
@@ -111,6 +123,8 @@ class Recipe(BaseModel):
         return Range(min=prep_min + cook_min, max=prep_max + cook_max)
 
     def get_total_grams(self) -> float:
+        """Calculate total grams of ingredients."""
+
         return sum(
             ingredient.convert_to_grams().quantity for ingredient in self.ingredients
         )

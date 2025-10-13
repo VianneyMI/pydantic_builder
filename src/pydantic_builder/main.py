@@ -17,13 +17,10 @@ class AbstractBaseBuilder(ABC, Generic[T]):
 
     """
 
-    attributes: dict[str, Any] = {}
+    def __init__(self) -> None:
+        """Initializes the builder."""
 
-    def __init__(self, attributes: dict[str, Any] | None = None) -> None:
-        if attributes is None:
-            attributes = {}
-
-        self.attributes = {**self.default_instance.model_dump(), **attributes}
+        self.attributes: dict[str, Any] = self.default_instance.model_dump()
 
     @property
     @abstractmethod

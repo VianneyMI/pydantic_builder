@@ -115,6 +115,30 @@ class Recipe(BaseModel):
     ingredients: list[Ingredient]
     steps: list[str] = []
 
+    def scale_recipe(self, new_serving_size: int) -> Self:
+        """Scale recipe ingredients based on new serving size."""
+        if self.serving_size is None or self.serving_size == 0:
+            raise ValueError("Cannot scale recipe without original serving size")
+
+        scale_factor = new_serving_size / self.serving_size
+
+        scaled_ingredients = []
+        for ingredient in self.ingredients:
+            scaled_ingredient = Ingredient(
+                id=ingredient.id,
+                name=ingredient.name,
+                quantity=ingredient.quantity * scale_factor,
+                unit=ingredient.unit,
+                optional=ingredient.optional,
+            )
+            scaled_ingredients.append(scaled_ingredient)
+
+        return Recipe(
+            **self.model_dump(exclude={"serving_size", "ingredients"}),
+            ingredients=scaled_ingredients,
+            serving_size=new_serving_size,
+        )
+
 class IngredientBuilder(AbstractBaseBuilder[Ingredient]):
     @property
     def default_instance(self) -> Ingredient:
@@ -154,11 +178,36 @@ def test_recipe_with_custom_ingredients():
     assert len(recipe.ingredients) == 3
     assert recipe.ingredients[0].quantity == 200
 
-# Only override what matters for your specific test
+
 def test_recipe_scaling():
-    recipe = RecipeBuilder().with_(serving_size=2).build()
-    assert recipe.serving_size == 2
-    # All other fields use the sensible defaults from default_instance
+
+    # Arrange
+    original_serving_size = 2 # 1st important value
+    original_ingredient_quantity = 100 # 2nd important value
+    new_serving_size = original_serving_size * 2 # 3rd important value
+
+    recipe = RecipeBuilder()
+    .with_(
+        serving_size=original_serving_size # 1st important value
+    )
+    .with_(
+        ingredients=[
+            IngredientBuilder()
+            .with_(
+                quantity=original_ingredient_quantity # 2nd important value
+            )
+            .build()
+            ]
+    )
+    .build()
+
+    # Act
+    scaled_recipe = recipe.scale_recipe(new_serving_size) # 3rd important value
+
+    # Assert
+    assert scaled_recipe.serving_size == new_serving_size
+    assert scaled_recipe.ingredients[0].quantity == original_ingredient_quantity * 2
+    
 ```
 
 ## 🎯 **Why Use Builders?**
@@ -168,7 +217,7 @@ def test_recipe_scaling():
 def test_ingredient_conversion():
     # Have to specify every field, even irrelevant ones
     ingredient = Ingredient(
-        id=1,
+        id=1, # Don't care about id for this test
         name="flour",  # Don't care about name for this test
         quantity=1,
         unit="kg",
@@ -187,7 +236,7 @@ def test_ingredient_conversion():
 
 ## 🔍 **Going Further**
 
-* 📚 Check out the [full documentation](#) for more examples (coming soon)
+<!-- * 📚 Check out the [full documentation](#) for more examples (coming soon) -->
 * 🧪 See the [test files](tests/tests_pydantic_builder/) for comprehensive usage examples
 * 💬 Open an issue for questions or feature requests
 

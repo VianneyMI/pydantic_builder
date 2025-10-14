@@ -173,3 +173,30 @@ class TestRecipeBuilder:
         total_grams = recipe.get_total_grams()
         assert isinstance(total_grams, Range)
         assert total_grams == Range(min=1002, max=1003)
+
+    def test_get_total_grams_with_range_less_condensed(self) -> None:
+        """Same as previous test, but written in a less condensed way."""
+
+        # Arrange
+        range_builder = RangeBuilder()
+        ingredient_builder = IngredientBuilder()
+        recipe_builder = RecipeBuilder()
+
+        ingredient_1 = ingredient_builder.with_(quantity=1, unit="g").build()
+        ingredient_2 = ingredient_builder.with_(quantity=1, unit="kg").build()
+        ingredient_3 = ingredient_builder.with_(
+            quantity=range_builder.with_(min=1, max=2).build(),
+            unit="g",
+        ).build()
+
+        ingredients = [
+            ingredient_1,
+            ingredient_2,
+            ingredient_3,
+        ]
+
+        recipe = recipe_builder.with_(ingredients=ingredients).build()
+
+        total_grams = recipe.get_total_grams()
+        assert isinstance(total_grams, Range)
+        assert total_grams == Range(min=1002, max=1003)

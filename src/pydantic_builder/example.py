@@ -94,12 +94,9 @@ class Recipe(BaseModel):
             scaled_ingredients.append(scaled_ingredient)
 
         return Recipe(
-            title=f"{self.title} (serves {new_serving_size})",
-            serving_size=new_serving_size,
-            preparation_time=self.preparation_time,
-            cooking_time=self.cooking_time,
+            **self.model_dump(exclude={"serving_size", "ingredients"}),
             ingredients=scaled_ingredients,
-            steps=self.steps,
+            serving_size=new_serving_size,
         )
 
     def get_total_time_range(self) -> Range:
